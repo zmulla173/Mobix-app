@@ -1,0 +1,6 @@
+{
+  "name": "Mobix",
+  "description": "Smartphone marketplace for buying, selling, and exchanging new, used, and refurbished phones in India with clear condition, battery source, seller, warranty details, and AI assistance.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

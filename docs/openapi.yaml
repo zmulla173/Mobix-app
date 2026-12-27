@@ -1,0 +1,352 @@
+openapi: 3.1.0
+info:
+  title: Mobix Marketplace API
+  version: 0.1.0-stage1
+  description: >
+    Stage 1 API contract for Mobix (India INR launch, multi-country ready).
+    Implemented across Stages 5-13 on modular Express (NestJS-style modules).
+    Unconfirmed fees, SLAs, and policies remain marked TBD.
+servers:
+  - url: /api/v1
+    description: Local / Cloud Run single-port server
+security:
+  - bearerAuth: []
+tags:
+  - name: Health
+  - name: Auth
+  - name: Catalog
+  - name: Moderation
+  - name: Cart & Orders
+  - name: Payments
+  - name: Trade-In
+  - name: Post-Sale
+  - name: Admin & Maintenance
+  - name: AI Assistant
+  - name: Knowledge
+paths:
+  /health:
+    get:
+      tags: [Health]
+      summary: Service health check
+      security: []
+      responses:
+        '200': { description: OK }
+  /auth/register:
+    post:
+      tags: [Auth]
+      summary: Register account with explicit DPDP consent
+      security: []
+      responses:
+        '201': { description: Account created }
+        '400': { $ref: '#/components/responses/BadRequest' }
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Authenticate user and issue session/token
+      security: []
+      responses:
+        '200': { description: Authenticated }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /auth/logout:
+    post:
+      tags: [Auth]
+      summary: Revoke session
+      responses:
+        '200': { description: Logged out }
+  /auth/me:
+    get:
+      tags: [Auth]
+      summary: Get current authenticated profile and role
+      responses:
+        '200': { description: Profile }
+  /sellers/verification:
+    post:
+      tags: [Auth]
+      summary: Submit seller verification (KYC docs — rules TBD)
+      responses:
+        '201': { description: Verification submitted }
+  /phones:
+    get:
+      tags: [Catalog]
+      summary: Search and filter available phones (PostgreSQL FTS in Stage 13)
+      security: []
+      parameters:
+        - { name: q, in: query, schema: { type: string } }
+        - { name: brand, in: query, schema: { type: string } }
+        - { name: listingType, in: query, schema: { type: string, enum: [new, used, refurbished] } }
+        - { name: minPrice, in: query, schema: { type: integer } }
+        - { name: maxPrice, in: query, schema: { type: integer } }
+        - { name: ramGb, in: query, schema: { type: integer } }
+        - { name: storageGb, in: query, schema: { type: integer } }
+        - { name: condition, in: query, schema: { type: string } }
+        - { name: sort, in: query, schema: { type: string } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: pageSize, in: query, schema: { type: integer, default: 12 } }
+      responses:
+        '200': { description: Paginated phone listings }
+    post:
+      tags: [Catalog]
+      summary: Create listing (Seller/Admin; moderation enforced)
+      responses:
+        '201': { description: Listing created }
+  /phones/suggestions:
+    get:
+      tags: [Catalog]
+      summary: Search autocomplete suggestions
+      security: []
+      parameters:
+        - { name: q, in: query, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Suggestion list }
+  /phones/{id}:
+    get:
+      tags: [Catalog]
+      summary: Get single phone details, battery source, warranty and seller card
+      security: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Phone details }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Catalog]
+      summary: Update phone listing (owner or Admin)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Updated }
+    delete:
+      tags: [Catalog]
+      summary: Archive/delete phone listing (Admin/owner)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Archived }
+  /banners:
+    get:
+      tags: [Catalog]
+      summary: Active new arrivals / launches banners
+      security: []
+      responses:
+        '200': { description: Banner list }
+  /moderation/queue:
+    get:
+      tags: [Moderation]
+      summary: List pending listings and sell requests (Moderator/Admin)
+      responses:
+        '200': { description: Queue items }
+  /moderation/{id}/decision:
+    post:
+      tags: [Moderation]
+      summary: Approve or reject listing / sell request (Moderator/Admin)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Decision recorded }
+  /delivery/check:
+    get:
+      tags: [Cart & Orders]
+      summary: Check postal/PIN code delivery serviceability (rules TBD)
+      security: []
+      parameters:
+        - { name: country, in: query, schema: { type: string, default: IN } }
+        - { name: postalCode, in: query, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Serviceability result }
+  /wishlist:
+    get:
+      tags: [Cart & Orders]
+      summary: List saved phones
+      responses:
+        '200': { description: Wishlist items }
+    post:
+      tags: [Cart & Orders]
+      summary: Add phone to wishlist
+      responses:
+        '201': { description: Saved }
+  /wishlist/{phoneId}:
+    delete:
+      tags: [Cart & Orders]
+      summary: Remove phone from wishlist
+      parameters:
+        - { name: phoneId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Removed }
+  /cart:
+    get:
+      tags: [Cart & Orders]
+      summary: Get current user cart
+      responses:
+        '200': { description: Cart }
+    post:
+      tags: [Cart & Orders]
+      summary: Add item to cart
+      responses:
+        '201': { description: Item added }
+  /cart/{phoneId}:
+    delete:
+      tags: [Cart & Orders]
+      summary: Remove phone from cart
+      parameters:
+        - { name: phoneId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Removed }
+  /reservations:
+    post:
+      tags: [Cart & Orders]
+      summary: Hold a phone via reservation (F05 — policy TBD)
+      responses:
+        '201': { description: Reservation initiated }
+  /orders:
+    get:
+      tags: [Cart & Orders]
+      summary: List own orders (or all for Admin/Support)
+      responses:
+        '200': { description: Orders }
+    post:
+      tags: [Cart & Orders]
+      summary: Create order from cart or single phone (server computes price)
+      responses:
+        '201': { description: Order created in pending_payment state }
+  /orders/{id}:
+    get:
+      tags: [Cart & Orders]
+      summary: Get order details and tracking timeline
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Order details }
+  /payments/create-intent:
+    post:
+      tags: [Payments]
+      summary: Create server-side payment order (test mode in Stage 8; no card/CVV accepted)
+      responses:
+        '201': { description: Payment intent created }
+  /payments/verify:
+    post:
+      tags: [Payments]
+      summary: Server-side verification of gateway payment result
+      responses:
+        '200': { description: Verified payment & updated order/reservation status }
+  /sell-requests:
+    get:
+      tags: [Trade-In]
+      summary: List own sell requests (or all for Moderator/Admin)
+      responses:
+        '200': { description: Sell requests }
+    post:
+      tags: [Trade-In]
+      summary: Submit phone for sale with optional TBD estimate
+      responses:
+        '201': { description: Submitted }
+  /sell-requests/estimate:
+    post:
+      tags: [Trade-In]
+      summary: Get sell price estimate (formula TBD)
+      security: []
+      responses:
+        '200': { description: Estimate or TBD notice }
+  /exchanges:
+    post:
+      tags: [Trade-In]
+      summary: Start exchange request (estimate -> inspection -> final offer)
+      responses:
+        '201': { description: Exchange request created }
+  /exchanges/{id}/inspect:
+    post:
+      tags: [Trade-In]
+      summary: Record inspection report & final offer (Inspection Partner/Admin)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Inspection saved }
+  /returns:
+    post:
+      tags: [Post-Sale]
+      summary: Submit return request (24-hr rule TBD)
+      responses:
+        '201': { description: Return requested }
+  /reviews:
+    post:
+      tags: [Post-Sale]
+      summary: Create verified-purchase review
+      responses:
+        '201': { description: Review created }
+  /support/tickets:
+    get:
+      tags: [Post-Sale]
+      summary: List own tickets (or queue for Support/Admin)
+      responses:
+        '200': { description: Tickets }
+    post:
+      tags: [Post-Sale]
+      summary: Open customer support ticket
+      responses:
+        '201': { description: Ticket opened }
+  /admin/reports/sales:
+    get:
+      tags: [Admin & Maintenance]
+      summary: Weekly/monthly sales reports (F13 — Admin/Super Admin only)
+      responses:
+        '200': { description: Report totals }
+  /admin/maintenance:
+    post:
+      tags: [Admin & Maintenance]
+      summary: Toggle maintenance mode & developer access (F14 — policy TBD)
+      responses:
+        '200': { description: Maintenance state updated }
+  /ai/chat:
+    post:
+      tags: [AI Assistant]
+      summary: Server-side AI message handling with live tools & confirmation prompts
+      security: []
+      responses:
+        '200': { description: AI response or pending confirmation action }
+  /ai/confirm:
+    post:
+      tags: [AI Assistant]
+      summary: Execute a previously proposed AI tool action after explicit user confirmation
+      responses:
+        '200': { description: Action executed }
+  /knowledge/documents:
+    get:
+      tags: [Knowledge]
+      summary: List approved knowledge documents (Admin/Super Admin)
+      responses:
+        '200': { description: Document list }
+    post:
+      tags: [Knowledge]
+      summary: Upload & embed approved help doc ONLY (blocks internal /docs/)
+      responses:
+        '201': { description: Document queued/indexed }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    ApiError:
+      type: object
+      required: [code, message, requestId]
+      properties:
+        code: { type: string }
+        message: { type: string }
+        requestId: { type: string }
+        details: { type: object }
+  responses:
+    BadRequest:
+      description: Validation error
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+    Unauthorized:
+      description: Authentication required
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }

@@ -1,0 +1,38 @@
+name: Mobix CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install dependencies
+        run: if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
+
+      - name: TypeScript lint
+        run: npm run lint
+
+      - name: Firestore security rules lint
+        run: npx eslint firestore.rules
+
+      - name: Unit, integration & regression tests
+        run: npm test
+
+      - name: Firestore Dirty Dozen rule checks
+        run: npx tsx --test firestore.rules.test.ts
+
+      - name: Production Vite build
+        run: npm run build

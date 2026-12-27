@@ -1,0 +1,733 @@
+{
+  "entities": {
+    "Phone": {
+      "title": "Phone Listing",
+      "description": "Public smartphone catalog listing (new, used, or refurbished) in INR or future multi-country currencies. Phone image URLs and battery source are stored as metadata only — no base64 blobs.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slug": { "type": "string", "maxLength": 160, "pattern": "^[a-z0-9\\-]+$" },
+        "brand": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "model": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "title": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "listingType": { "type": "string", "enum": ["new", "used", "refurbished"] },
+        "conditionGrade": { "type": "string", "enum": ["mint", "excellent", "good", "fair", "ungraded"] },
+        "ramGb": { "type": "number" },
+        "storageGb": { "type": "number" },
+        "color": { "type": "string", "maxLength": 64 },
+        "specs": { "type": "object" },
+        "battery": { "type": "object" },
+        "warranty": { "type": "object" },
+        "price": { "type": "object" },
+        "countryCode": { "type": "string", "enum": ["IN", "US", "GB", "AE", "SG"] },
+        "stockQty": { "type": "number" },
+        "status": {
+          "type": "string",
+          "enum": ["draft", "pending_review", "available", "reserved", "sold", "rejected", "archived"]
+        },
+        "seller": { "type": "object" },
+        "sellerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "media": { "type": "array" },
+        "variant": { "type": "string", "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 1200 },
+        "originalPriceMinor": { "type": "number" },
+        "isNegotiable": { "type": "boolean" },
+        "batteryCapacityMah": { "type": "number" },
+        "location": { "type": "string", "maxLength": 120 },
+        "purchaseDate": { "type": "string", "maxLength": 40 },
+        "accessories": { "type": "string", "maxLength": 300 },
+        "deliveryMode": { "type": "string", "enum": ["pickup", "delivery", "both"] },
+        "isMockData": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "slug",
+        "brand",
+        "model",
+        "title",
+        "listingType",
+        "conditionGrade",
+        "ramGb",
+        "storageGb",
+        "color",
+        "specs",
+        "battery",
+        "warranty",
+        "price",
+        "countryCode",
+        "stockQty",
+        "status",
+        "seller",
+        "sellerId",
+        "media",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Banner": {
+      "title": "Launch / Arrival Banner",
+      "description": "Home new-arrivals and new-launches banner managed by admins.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "subtitle": { "type": "string", "maxLength": 300 },
+        "targetUrl": { "type": "string", "maxLength": 256 },
+        "bannerType": { "type": "string", "enum": ["new_arrival", "new_launch"] },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "subtitle", "targetUrl", "bannerType", "isActive", "createdAt", "updatedAt"]
+    },
+    "UserProfile": {
+      "title": "User Profile (PII Isolated)",
+      "description": "Private user account record storing DPDP consent and contact metadata. Readable only by owner or admin.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "phoneNumber": { "type": "string", "maxLength": 32 },
+        "role": {
+          "type": "string",
+          "enum": [
+            "buyer",
+            "individual_seller",
+            "business_seller",
+            "support_agent",
+            "moderator",
+            "inspection_partner",
+            "admin",
+            "super_admin",
+            "developer"
+          ]
+        },
+        "countryCode": { "type": "string", "enum": ["IN", "US", "GB", "AE", "SG"] },
+        "locale": { "type": "string", "maxLength": 16 },
+        "consentAt": { "type": "string", "format": "date-time" },
+        "isActive": { "type": "boolean" },
+        "photoUrl": { "type": "string", "maxLength": 512 },
+        "alternatePhone": { "type": "string", "maxLength": 32 },
+        "preferredLanguage": { "type": "string", "maxLength": 16 },
+        "preferredBrands": { "type": "array" },
+        "budgetRangeInr": { "type": "string", "enum": ["any", "under_25k", "25k_50k", "50k_80k", "above_80k"] },
+        "notificationPrefs": { "type": "object" },
+        "lastSignInAt": { "type": "string", "format": "date-time" },
+        "deletionRequestedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "fullName", "email", "role", "countryCode", "locale", "isActive", "createdAt", "updatedAt"]
+    },
+    "SavedAddress": {
+      "title": "Saved Delivery Address",
+      "description": "Buyer-owned delivery address stored under users/{userId}/addresses/{addressId}.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "recipientName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "phoneNumber": { "type": "string", "maxLength": 32 },
+        "line1": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "line2": { "type": "string", "maxLength": 200 },
+        "landmark": { "type": "string", "maxLength": 120 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "state": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "postalCode": { "type": "string", "minLength": 4, "maxLength": 16, "pattern": "^[a-zA-Z0-9\\s\\-]+$" },
+        "isDefault": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "label", "recipientName", "phoneNumber", "line1", "city", "state", "postalCode", "isDefault", "createdAt", "updatedAt"]
+    },
+    "WishlistItem": {
+      "title": "Wishlist Item",
+      "description": "Saved phone ID reference under users/{userId}/wishlist/{phoneId}.",
+      "type": "object",
+      "properties": {
+        "phoneId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["phoneId", "userId", "createdAt"]
+    },
+    "CartItem": {
+      "title": "Cart Item",
+      "description": "Cart line reference under users/{userId}/cart/{phoneId}. Prices are never trusted from the cart item.",
+      "type": "object",
+      "properties": {
+        "phoneId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "quantity": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["phoneId", "userId", "quantity", "createdAt", "updatedAt"]
+    },
+    "Order": {
+      "title": "Marketplace Order",
+      "description": "Buyer order record with bounded items snapshot and postal code. Excludes payment card/CVV/OTP fields.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderNumber": { "type": "string", "minLength": 4, "maxLength": 64 },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "items": { "type": "array" },
+        "postalCode": { "type": "string", "minLength": 4, "maxLength": 16, "pattern": "^[a-zA-Z0-9\\s\\-]+$" },
+        "countryCode": { "type": "string", "enum": ["IN", "US", "GB", "AE", "SG"] },
+        "subtotalMinor": { "type": "number" },
+        "discountMinor": { "type": "number" },
+        "totalMinor": { "type": "number" },
+        "currency": { "type": "string", "enum": ["INR", "USD", "GBP", "AED", "SGD"] },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pending_payment",
+            "confirmed",
+            "packed",
+            "shipped",
+            "out_for_delivery",
+            "delivered",
+            "cancelled",
+            "return_requested",
+            "returned"
+          ]
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "orderNumber",
+        "userId",
+        "items",
+        "postalCode",
+        "countryCode",
+        "subtotalMinor",
+        "discountMinor",
+        "totalMinor",
+        "currency",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PaymentRecord": {
+      "title": "Payment Record (PCI Safe)",
+      "description": "Gateway reference record only. Strictly excludes card numbers, CVV, expiry, PIN, and OTP.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "method": { "type": "string", "enum": ["upi", "card", "netbanking", "test"] },
+        "amountMinor": { "type": "number" },
+        "currency": { "type": "string", "enum": ["INR", "USD", "GBP", "AED", "SGD"] },
+        "gateway": { "type": "string", "enum": ["razorpay", "test_sandbox"] },
+        "gatewayOrderRef": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["pending", "succeeded", "failed", "refunded"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "orderId",
+        "userId",
+        "method",
+        "amountMinor",
+        "currency",
+        "gateway",
+        "gatewayOrderRef",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SellRequest": {
+      "title": "Sell-a-Phone Request",
+      "description": "User device submission awaiting moderation. Estimate stays TBD/null until owner sets pricing rules.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sellerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "brand": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "model": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "ramGb": { "type": "number" },
+        "storageGb": { "type": "number" },
+        "conditionNotes": { "type": "string", "maxLength": 1000 },
+        "expectedPriceMinor": { "type": "number" },
+        "currency": { "type": "string", "enum": ["INR", "USD", "GBP", "AED", "SGD"] },
+        "status": {
+          "type": "string",
+          "enum": ["submitted", "under_review", "inspection_required", "approved", "rejected"]
+        },
+        "moderatorNote": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "sellerId",
+        "brand",
+        "model",
+        "ramGb",
+        "storageGb",
+        "conditionNotes",
+        "expectedPriceMinor",
+        "currency",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ExchangeRequest": {
+      "title": "Device Exchange Request",
+      "description": "Trade-in exchange workflow: estimate -> inspection -> final offer.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetPhoneId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "oldDeviceSummary": { "type": "string", "minLength": 3, "maxLength": 500 },
+        "inspectionPartnerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "finalOfferMinor": { "type": "number" },
+        "currency": { "type": "string", "enum": ["INR", "USD", "GBP", "AED", "SGD"] },
+        "status": {
+          "type": "string",
+          "enum": ["estimated", "scheduled", "inspected", "final_offer_sent", "accepted", "declined", "completed", "cancelled"]
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "oldDeviceSummary", "currency", "status", "createdAt", "updatedAt"]
+    },
+    "ReturnRequest": {
+      "title": "Return Request",
+      "description": "Post-sale return submission linked to a buyer-owned order.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reason": { "type": "string", "minLength": 5, "maxLength": 1000 },
+        "status": {
+          "type": "string",
+          "enum": ["requested", "under_review", "accepted", "rejected", "pickup_scheduled", "refunded"]
+        },
+        "resolutionNote": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "orderId", "userId", "reason", "status", "createdAt", "updatedAt"]
+    },
+    "Review": {
+      "title": "Verified Purchase Review",
+      "description": "Public review tied to a buyer's order. Never exposes reviewer email address.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "phoneId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorLabel": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "rating": { "type": "number" },
+        "comment": { "type": "string", "minLength": 3, "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["pending", "published", "hidden"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "phoneId", "orderId", "userId", "authorLabel", "rating", "comment", "status", "createdAt", "updatedAt"]
+    },
+    "SupportTicket": {
+      "title": "Support Ticket",
+      "description": "Customer support request accessible only to ticket owner or admins.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "subject": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "message": { "type": "string", "minLength": 5, "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["open", "in_progress", "waiting_user", "resolved", "closed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "subject", "message", "status", "createdAt", "updatedAt"]
+    },
+    "AdminDoc": {
+      "title": "Admin Registry Entry",
+      "description": "Trusted database record authorizing admin privileges via exists(/admins/$(uid)).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["admin", "super_admin"] },
+        "grantedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "role", "grantedAt"]
+    },
+    "MaintenanceSetting": {
+      "title": "Maintenance Mode Setting (F14)",
+      "description": "Global platform setting toggled strictly by admins.",
+      "type": "object",
+      "properties": {
+        "isActive": { "type": "boolean" },
+        "updatedBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["isActive", "updatedBy", "updatedAt"]
+    },
+    "PlatformSetting": {
+      "title": "Platform Mode Setting",
+      "description": "Publicly readable platform flags (demoModeEnabled, maintenanceEnabled) controlled strictly by admins.",
+      "type": "object",
+      "properties": {
+        "demoModeEnabled": { "type": "boolean" },
+        "maintenanceEnabled": { "type": "boolean" },
+        "updatedBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["demoModeEnabled", "maintenanceEnabled", "updatedBy", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "Immutable Audit Log",
+      "description": "Append-only administrative event log. Never stores secrets, tokens, or payment details.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "action": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "targetPath": { "type": "string", "maxLength": 256 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "actorId", "action", "targetPath", "createdAt"]
+    },
+    "DemoListing": {
+      "title": "Separated Demo Smartphone Listing",
+      "description": "Clearly flagged DEMO product stored separately from real marketplace listings; admin-managed only.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slug": { "type": "string", "maxLength": 160, "pattern": "^[a-z0-9\\-]+$" },
+        "brand": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "model": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "variant": { "type": "string", "maxLength": 120 },
+        "title": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 1200 },
+        "listingType": { "type": "string", "enum": ["new", "used", "refurbished"] },
+        "conditionGrade": { "type": "string", "enum": ["mint", "excellent", "good", "fair", "ungraded"] },
+        "ramGb": { "type": "number" },
+        "storageGb": { "type": "number" },
+        "color": { "type": "string", "maxLength": 64 },
+        "displaySpec": { "type": "string", "maxLength": 120 },
+        "processor": { "type": "string", "maxLength": 120 },
+        "cameraSpec": { "type": "string", "maxLength": 160 },
+        "batteryCapacityMah": { "type": "number" },
+        "batteryHealthPct": { "type": "number" },
+        "batterySource": { "type": "string", "enum": ["manufacturer_diagnostic", "inspection_partner", "seller_declared", "unverified"] },
+        "os": { "type": "string", "maxLength": 64 },
+        "network": { "type": "string", "maxLength": 80 },
+        "priceInr": { "type": "number" },
+        "originalPriceInr": { "type": "number" },
+        "isNegotiable": { "type": "boolean" },
+        "sellerType": { "type": "string", "enum": ["business", "individual"] },
+        "sellerName": { "type": "string", "maxLength": 120 },
+        "sellerLocation": { "type": "string", "maxLength": 120 },
+        "deliveryMode": { "type": "string", "enum": ["pickup", "delivery", "both"] },
+        "stockQty": { "type": "number" },
+        "imageUrl": { "type": "string", "maxLength": 512 },
+        "imageAlt": { "type": "string", "maxLength": 240 },
+        "countryCode": { "type": "string", "enum": ["IN", "US", "GB", "AE", "SG"] },
+        "isActive": { "type": "boolean" },
+        "isDemo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "slug", "brand", "model", "title", "listingType", "conditionGrade", "ramGb", "storageGb", "color", "priceInr", "sellerType", "sellerName", "sellerLocation", "stockQty", "isActive", "isDemo", "createdAt", "updatedAt"]
+    },
+    "SellerProfile": {
+      "title": "Seller Verification & Profile",
+      "description": "Account-upgrade application and approved seller metadata for Individual and Professional/Business sellers.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sellerType": { "type": "string", "enum": ["individual_seller", "business_seller"] },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "contactNumber": { "type": "string", "maxLength": 32 },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "cityLocation": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "businessName": { "type": "string", "maxLength": 120 },
+        "businessAddress": { "type": "string", "maxLength": 300 },
+        "shopDetails": { "type": "string", "maxLength": 500 },
+        "verificationDocRef": { "type": "string", "maxLength": 256 },
+        "approvalStatus": { "type": "string", "enum": ["pending", "approved", "rejected", "needs_info"] },
+        "adminNote": { "type": "string", "maxLength": 500 },
+        "subscriptionPlan": { "type": "string", "enum": ["free", "starter", "pro"] },
+        "publicDisplayName": { "type": "string", "maxLength": 120 },
+        "bio": { "type": "string", "maxLength": 400 },
+        "dispatchNote": { "type": "string", "maxLength": 200 },
+        "responseTime": { "type": "string", "maxLength": 80 },
+        "returnPolicyNote": { "type": "string", "maxLength": 300 },
+        "gstin": { "type": "string", "maxLength": 15 },
+        "storeHours": { "type": "string", "maxLength": 160 },
+        "pickupLocation": { "type": "string", "maxLength": 200 },
+        "supportEmail": { "type": "string", "format": "email", "maxLength": 254 },
+        "supportPhone": { "type": "string", "maxLength": 32 },
+        "payoutMethod": { "type": "string", "enum": ["upi", "bank_transfer"] },
+        "maskedPayoutRef": { "type": "string", "maxLength": 80 },
+        "payoutStatus": { "type": "string", "enum": ["unverified", "verified"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "sellerType", "fullName", "contactNumber", "email", "cityLocation", "approvalStatus", "createdAt", "updatedAt"]
+    },
+    "AdminProfile": {
+      "title": "Admin Profile Preferences",
+      "description": "Strictly admin-only operational preferences and contact details under adminProfiles/{uid}.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "contactNumber": { "type": "string", "maxLength": 32 },
+        "department": { "type": "string", "maxLength": 80 },
+        "timezone": { "type": "string", "maxLength": 64 },
+        "defaultDashboardTab": { "type": "string", "maxLength": 40 },
+        "alertPrefs": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "timezone", "defaultDashboardTab", "alertPrefs", "createdAt", "updatedAt"]
+    },
+    "EnquiryThread": {
+      "title": "Buyer-Seller Enquiry Thread",
+      "description": "Private enquiry conversation header strictly scoped to buyerId, sellerId, and admins. Messages live in the append-only messages subcollection.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "phoneId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "phoneTitle": { "type": "string", "maxLength": 160 },
+        "buyerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "buyerName": { "type": "string", "maxLength": 120 },
+        "sellerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sellerName": { "type": "string", "maxLength": 120 },
+        "isDemoListing": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["open", "replied", "closed"] },
+        "lastMessage": { "type": "string", "maxLength": 1500 },
+        "messages": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "phoneId", "phoneTitle", "buyerId", "buyerName", "sellerId", "sellerName", "isDemoListing", "status", "lastMessage", "messages", "createdAt", "updatedAt"]
+    },
+    "EnquiryMessage": {
+      "title": "Buyer-Seller Enquiry Message",
+      "description": "Append-only message stored under enquiries/{enquiryId}/messages/{messageId} with Master Gate participant check.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderLabel": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "senderRole": { "type": "string", "enum": ["buyer", "seller", "admin"] },
+        "text": { "type": "string", "minLength": 1, "maxLength": 1500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "senderId", "senderLabel", "senderRole", "text", "createdAt"]
+    },
+    "ListingReport": {
+      "title": "User / Listing Moderation Report",
+      "description": "Report submitted by a signed-in user for inappropriate listings, users, or reviews.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetType": { "type": "string", "enum": ["listing", "user", "review"] },
+        "targetId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetLabel": { "type": "string", "maxLength": 160 },
+        "reporterId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reason": { "type": "string", "minLength": 5, "maxLength": 600 },
+        "status": { "type": "string", "enum": ["open", "reviewed", "resolved", "dismissed"] },
+        "adminNote": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "targetType", "targetId", "targetLabel", "reporterId", "reason", "status", "createdAt", "updatedAt"]
+    },
+    "BiConfig": {
+      "title": "Admin BI Financial Configuration",
+      "description": "Admin-only commission rate and operating cost basis used for platform revenue and profit calculations.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "commissionRatePct": { "type": "number" },
+        "costPerOrderMinor": { "type": "number" },
+        "fixedCostMinor": { "type": "number" },
+        "updatedBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "commissionRatePct", "costPerOrderMinor", "fixedCostMinor", "updatedBy", "updatedAt"]
+    },
+    "BiReport": {
+      "title": "Saved AI Business Intelligence Report",
+      "description": "Immutable anonymized executive summary saved by an authorized administrator.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "cadence": { "type": "string", "enum": ["daily", "weekly", "monthly"] },
+        "periodLabel": { "type": "string", "maxLength": 80 },
+        "startDate": { "type": "string", "maxLength": 10 },
+        "endDate": { "type": "string", "maxLength": 10 },
+        "title": { "type": "string", "maxLength": 140 },
+        "executiveSummary": { "type": "string", "maxLength": 1000 },
+        "gmvInr": { "type": "number" },
+        "confirmedOrders": { "type": "number" },
+        "provider": { "type": "string", "enum": ["gemini", "deterministic_fallback"] },
+        "createdBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "cadence", "periodLabel", "startDate", "endDate", "title", "executiveSummary", "gmvInr", "confirmedOrders", "provider", "createdBy", "createdAt"]
+    },
+    "CopilotConversation": {
+      "title": "Admin Copilot Conversation",
+      "description": "Owner-scoped admin conversation metadata for the AI Admin Copilot. Live conversations only (Demo Preview stays in memory).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "dataSource": { "type": "string", "enum": ["firestore", "server_api"] },
+        "messageCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerUid", "title", "dataSource", "messageCount", "createdAt", "updatedAt"]
+    },
+    "CopilotMessage": {
+      "title": "Admin Copilot Message",
+      "description": "Single user prompt or read-only AI response inside copilotConversations/{conversationId}/messages.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["user", "assistant"] },
+        "content": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "actualFacts": { "type": "array" },
+        "predictions": { "type": "array" },
+        "recommendationsJson": { "type": "string", "maxLength": 4000 },
+        "followUps": { "type": "array" },
+        "toolsUsed": { "type": "array" },
+        "chartJson": { "type": "string", "maxLength": 16000 },
+        "provider": { "type": "string", "enum": ["user", "gemini", "deterministic_fallback"] },
+        "notice": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "role", "content", "actualFacts", "predictions", "recommendationsJson", "followUps", "toolsUsed", "chartJson", "provider", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/phones/{phoneId}": {
+      "schema": { "$ref": "#/entities/Phone" },
+      "description": "Smartphone catalog listings; public read for status == available, admin or owner write."
+    },
+    "/banners/{bannerId}": {
+      "schema": { "$ref": "#/entities/Banner" },
+      "description": "Active home showcase banners; public read when isActive == true, admin-only write."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "PII-isolated user profiles; owner or admin read/write only."
+    },
+    "/users/{userId}/wishlist/{phoneId}": {
+      "schema": { "$ref": "#/entities/WishlistItem" },
+      "description": "User-scoped saved wishlist references; requires parent user ownership."
+    },
+    "/users/{userId}/cart/{phoneId}": {
+      "schema": { "$ref": "#/entities/CartItem" },
+      "description": "User-scoped shopping cart items; bounded quantities (1-10)."
+    },
+    "/users/{userId}/addresses/{addressId}": {
+      "schema": { "$ref": "#/entities/SavedAddress" },
+      "description": "Buyer-owned saved delivery addresses; owner or admin access only."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Marketplace orders; client create locked (server-authoritative), strictly scoped to buyer owner or admin."
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/PaymentRecord" },
+      "description": "PCI-safe payment gateway references; client create locked, zero card/CVV/PIN/OTP fields."
+    },
+    "/sellRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/SellRequest" },
+      "description": "Sell-a-phone requests; seller creates as submitted, admin moderates."
+    },
+    "/exchanges/{exchangeId}": {
+      "schema": { "$ref": "#/entities/ExchangeRequest" },
+      "description": "Exchange requests; buyer creates, assigned inspector or admin updates inspection."
+    },
+    "/returns/{returnId}": {
+      "schema": { "$ref": "#/entities/ReturnRequest" },
+      "description": "Return requests linked to existing buyer-owned orders."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "Verified-purchase reviews tied to buyer orders; public read only when published."
+    },
+    "/supportTickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/SupportTicket" },
+      "description": "Private support tickets; owner or admin only."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminDoc" },
+      "description": "Trusted admin role registry; admin-only access."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/MaintenanceSetting" },
+      "description": "Platform settings (e.g. maintenance mode); public read for maintenance banner, admin-only write."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Append-only admin audit logs; zero client updates or deletes."
+    },
+    "/demoListings/{demoId}": {
+      "schema": { "$ref": "#/entities/DemoListing" },
+      "description": "Separated DEMO smartphone catalog; public read when active, admin-only write."
+    },
+    "/sellerProfiles/{userId}": {
+      "schema": { "$ref": "#/entities/SellerProfile" },
+      "description": "Seller registration/upgrade applications and business profiles; owner or admin access."
+    },
+    "/enquiries/{enquiryId}": {
+      "schema": { "$ref": "#/entities/EnquiryThread" },
+      "description": "Buyer-seller enquiries; strictly buyer, seller, or admin read/update (lastMessage/status only)."
+    },
+    "/enquiries/{enquiryId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/EnquiryMessage" },
+      "description": "Append-only buyer-seller enquiry messages protected by Master Gate participant verification."
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/ListingReport" },
+      "description": "Reported listings/users/reviews; reporter create, admin moderation."
+    },
+    "/biConfig/{configId}": {
+      "schema": { "$ref": "#/entities/BiConfig" },
+      "description": "Admin-only BI commission and operating cost configuration."
+    },
+    "/biReports/{reportId}": {
+      "schema": { "$ref": "#/entities/BiReport" },
+      "description": "Admin-only saved anonymized AI business intelligence reports (append-only, deletable by admin)."
+    },
+    "/copilotConversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/CopilotConversation" },
+      "description": "Admin-only AI Copilot conversation threads scoped to the owning verified administrator."
+    },
+    "/copilotConversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/CopilotMessage" },
+      "description": "Append-only chat messages inside an admin-owned AI Copilot conversation."
+    },
+    "/adminProfiles/{uid}": {
+      "schema": { "$ref": "#/entities/AdminProfile" },
+      "description": "Admin-only personal operational profile and alert preferences."
+    }
+  }
+}

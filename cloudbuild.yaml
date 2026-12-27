@@ -1,0 +1,37 @@
+substitutions:
+  _REGION: asia-south1
+  _REPOSITORY: mobix
+  _SERVICE: mobix-web
+  _IMAGE_TAG: latest
+
+steps:
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'build'
+      - '-t'
+      - '${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPOSITORY}/${_SERVICE}:${_IMAGE_TAG}'
+      - '.'
+
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'push'
+      - '${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPOSITORY}/${_SERVICE}:${_IMAGE_TAG}'
+
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: gcloud
+    args:
+      - 'run'
+      - 'deploy'
+      - '${_SERVICE}'
+      - '--image=${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPOSITORY}/${_SERVICE}:${_IMAGE_TAG}'
+      - '--region=${_REGION}'
+      - '--platform=managed'
+      - '--port=3000'
+      - '--allow-unauthenticated'
+      - '--min-instances=0'
+      - '--max-instances=5'
+      - '--set-env-vars=NODE_ENV=production,DEMO_MODE=false,MOBIX_AI_PROVIDER=openai,MOBIX_DB_PROVIDER=firestore,MOBIX_PAYMENT_MODE=test'
+      - '--set-secrets=SESSION_SECRET=mobix-session-secret:latest,OPENAI_API_KEY=mobix-openai-api-key:latest,PINECONE_API_KEY=mobix-pinecone-api-key:latest,RAZORPAY_KEY_SECRET=mobix-razorpay-key-secret:latest'
+
+images:
+  - '${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPOSITORY}/${_SERVICE}:${_IMAGE_TAG}'

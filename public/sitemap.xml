@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://mobix.example.in/</loc>
+  </url>
+  <url>
+    <loc>https://mobix.example.in/phones</loc>
+  </url>
+  <url>
+    <loc>https://mobix.example.in/compare</loc>
+  </url>
+  <url>
+    <loc>https://mobix.example.in/sell</loc>
+  </url>
+  <url>
+    <loc>https://mobix.example.in/exchange</loc>
+  </url>
+  <url>
+    <loc>https://mobix.example.in/help</loc>
+  </url>
+</urlset>
